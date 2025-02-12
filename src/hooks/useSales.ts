@@ -116,7 +116,11 @@ export function useSales() {
       const { data, error } = await supabase
         .from('sales')
         .update({
-          commission_paid: sale.commissionPaid
+          total: sale.total,
+          commission_employee: sale.commission.employee,
+          commission_restaurant: sale.commission.restaurant,
+          commission_paid: sale.commissionPaid,
+          created_at: sale.timestamp
         })
         .eq('id', sale.id)
         .select()
@@ -135,5 +139,24 @@ export function useSales() {
     }
   };
 
-  return { sales, addSale, updateSale, error, loading };
+  const deleteSale = async (saleId: string) => {
+    try {
+      // Delete sale items first (cascade will handle this automatically)
+      const { error } = await supabase
+        .from('sales')
+        .delete()
+        .eq('id', saleId);
+
+      if (error) throw error;
+
+      // Refresh the sales data
+      await fetchSales();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
+      console.error('Error deleting sale:', err);
+      throw err;
+    }
+  };
+
+  return { sales, addSale, updateSale, deleteSale, error, loading };
 }

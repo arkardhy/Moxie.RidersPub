@@ -31,7 +31,8 @@ function App() {
   const { 
     sales, 
     addSale, 
-    updateSale 
+    updateSale,
+    deleteSale 
   } = useSales();
 
   const { 
@@ -204,6 +205,7 @@ function App() {
               employees={employees}
               sales={sales}
               onUpdateSale={updateSale}
+              onDeleteSale={deleteSale}
             />
           )}
 

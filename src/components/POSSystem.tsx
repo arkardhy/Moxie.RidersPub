@@ -59,7 +59,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ employees, menuItems, onSa
 
   const calculateCommission = () => {
     const totalPackages = cart.reduce((total, item) => total + item.quantity, 0);
-    const commissionPerPackage = 1800;
+    const commissionPerPackage = 500;
     const totalCommission = commissionPerPackage * totalPackages;
     
     return { 
@@ -121,7 +121,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ employees, menuItems, onSa
       {showNotification && (
         <div className="fixed top-4 right-4 z-50 bg-green-100 border border-green-200 text-green-800 px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 animate-fade-in">
           <CheckCircle2 className="w-5 h-5" />
-          <span>Sale completed successfully!</span>
+          <span>Penjualan Berhasil Tercatat!</span>
         </div>
       )}
 
@@ -147,14 +147,14 @@ export const POSSystem: React.FC<POSSystemProps> = ({ employees, menuItems, onSa
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="flex items-center gap-2 text-lion">
                 <Users className="w-6 h-6" />
-                <span className="font-medium">Select Employee:</span>
+                <span className="font-medium">Pilih Pelayan:</span>
               </div>
               <div className="relative flex-grow max-w-md w-full">
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={handleEmployeeSearch}
-                  placeholder="Search server by name..."
+                  placeholder="Cari Nama Pelayan Disini..."
                   className="w-full px-4 py-2 rounded-lg border-2 border-khaki focus:border-lion focus:ring-0 transition-colors placeholder-lion/60"
                 />
                 {searchTerm && filteredEmployees.length > 0 && !selectedEmployee && (
@@ -217,18 +217,18 @@ export const POSSystem: React.FC<POSSystemProps> = ({ employees, menuItems, onSa
                         item.stock > 0 ? 'bg-red-100 text-red-800' :
                         'bg-gray-100 text-gray-800'
                       }`}>
-                        Stock: {item.stock}
+                        Tersisa: {item.stock}
                       </span>
                     </div>
                     <p className="text-gray-600 mt-2 text-sm lg:text-base">{item.description}</p>
-                    <p className="text-xs lg:text-sm text-lion mt-1">Contains: {item.contents.join(', ')}</p>
+                    <p className="text-xs lg:text-sm text-lion mt-1">Isi Paket: {item.contents.join(', ')}</p>
                     <p className="font-bold text-lion mt-4">Rp {item.price.toLocaleString()}</p>
                     
                     {item.stock === 0 && (
                       <div className="absolute inset-0 bg-rich-black bg-opacity-10 rounded-xl flex items-center justify-center">
                         <span className="bg-rich-black text-bone px-4 py-2 rounded-lg flex items-center gap-2">
                           <AlertCircle className="w-4 h-4" />
-                          Out of Stock
+                          Stok Habis
                         </span>
                       </div>
                     )}
@@ -243,13 +243,13 @@ export const POSSystem: React.FC<POSSystemProps> = ({ employees, menuItems, onSa
             <div className="bg-white rounded-xl shadow-sm p-4 lg:p-6 lg:sticky lg:top-6">
               <div className="flex items-center gap-2 mb-6">
                 <ShoppingCart className="w-6 h-6 text-lion" />
-                <h2 className="text-xl font-bold text-rich-black">Current Order</h2>
+                <h2 className="text-xl font-bold text-rich-black">Pesanan Terkini</h2>
               </div>
               
               <div className="mb-6">
                 <div className="flex items-center gap-2 text-lion">
                   <Users className="w-4 h-4" />
-                  <p>Server: {selectedEmployee?.name || 'Not selected'}</p>
+                  <p>Pelayan: {selectedEmployee?.name || 'Not selected'}</p>
                 </div>
               </div>
 
@@ -275,7 +275,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ employees, menuItems, onSa
                 {cart.length === 0 && (
                   <div className="text-center py-8 text-gray-500">
                     <ShoppingCart className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                    <p>Cart is empty</p>
+                    <p>Tidak Ada Item</p>
                   </div>
                 )}
               </div>
@@ -292,7 +292,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({ employees, menuItems, onSa
                   className="w-full bg-lion text-white py-3 rounded-lg hover:bg-lion/90 disabled:bg-khaki disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-colors"
                 >
                   <DollarSign className="w-5 h-5" />
-                  Complete Sale
+                  Catat Penjualan
                 </button>
               </div>
             </div>

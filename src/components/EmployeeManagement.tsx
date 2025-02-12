@@ -116,7 +116,7 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
               className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <UserPlus className="w-4 h-4" />
-              Add Employee
+              Tambah Karyawan
             </button>
           </div>
         </div>
@@ -125,10 +125,10 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
         {showAddForm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
-              <h3 className="text-lg font-bold mb-4">Add New Employee</h3>
+              <h3 className="text-lg font-bold mb-4">Tambah Karyawan Baru</h3>
               <form onSubmit={handleAddEmployee} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Name</label>
+                  <label className="block text-sm font-medium text-gray-700">Nama</label>
                   <input
                     type="text"
                     value={newEmployee.name}
@@ -138,7 +138,7 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Position</label>
+                  <label className="block text-sm font-medium text-gray-700">Posisi</label>
                   <select
                     value={newEmployee.position}
                     onChange={(e) => setNewEmployee({ ...newEmployee, position: e.target.value as Position })}
@@ -150,7 +150,7 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Hire Date</label>
+                  <label className="block text-sm font-medium text-gray-700">Tanggal Bergabung</label>
                   <input
                     type="date"
                     value={newEmployee.hireDate}
@@ -165,13 +165,13 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                     onClick={() => setShowAddForm(false)}
                     className="px-4 py-2 border rounded-lg hover:bg-gray-50"
                   >
-                    Cancel
+                    Batalkan
                   </button>
                   <button
                     type="submit"
                     className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
                   >
-                    Add Employee
+                    Tambahkan Karyawan
                   </button>
                 </div>
               </form>
@@ -183,10 +183,10 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
         {showEditForm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
-              <h3 className="text-lg font-bold mb-4">Edit Employee</h3>
+              <h3 className="text-lg font-bold mb-4">Ubah Detail</h3>
               <form onSubmit={handleEditEmployee} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Name</label>
+                  <label className="block text-sm font-medium text-gray-700">Nama</label>
                   <input
                     type="text"
                     value={editEmployee.name || ''}
@@ -196,7 +196,7 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Position</label>
+                  <label className="block text-sm font-medium text-gray-700">Posisi</label>
                   <select
                     value={editEmployee.position || ''}
                     onChange={(e) => setEditEmployee({ ...editEmployee, position: e.target.value as Position })}
@@ -208,7 +208,7 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Hire Date</label>
+                  <label className="block text-sm font-medium text-gray-700">Bergabung Sejak</label>
                   <input
                     type="date"
                     value={editEmployee.hireDate || ''}
@@ -224,10 +224,10 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                     onChange={(e) => setEditEmployee({ ...editEmployee, status: e.target.value as Employee['status'] })}
                     className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
                   >
-                    <option value="active">Active</option>
-                    <option value="on-leave">On Leave</option>
-                    <option value="terminated">Terminated</option>
-                    <option value="resigned">Resigned</option>
+                    <option value="active">Aktif</option>
+                    <option value="on-leave">Sedang Cuti</option>
+                    <option value="terminated">Dipecat</option>
+                    <option value="resigned">Mengundurkan Diri</option>
                   </select>
                 </div>
                 <div className="flex justify-end gap-2">
@@ -236,13 +236,13 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                     onClick={() => setShowEditForm(null)}
                     className="px-4 py-2 border rounded-lg hover:bg-gray-50"
                   >
-                    Cancel
+                    Batalkan
                   </button>
                   <button
                     type="submit"
                     className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
                   >
-                    Save Changes
+                    Simpan Perubahan
                   </button>
                 </div>
               </form>
@@ -279,19 +279,19 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
 
               <div className="space-y-2 mb-4">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Position:</span>
+                  <span className="text-gray-600">Posisi:</span>
                   <span className="font-medium">{employee.position}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Work Duration:</span>
+                  <span className="text-gray-600">Lama Kerja:</span>
                   <span className="font-medium">{calculateWorkDuration(employee.hireDate).text}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Sales:</span>
+                  <span className="text-gray-600">Penjualan:</span>
                   <span className="font-medium">{employee.salesCount}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Commission:</span>
+                  <span className="text-gray-600">Komisi:</span>
                   <span className="font-medium">Rp {employee.totalCommission.toLocaleString()}</span>
                 </div>
               </div>
