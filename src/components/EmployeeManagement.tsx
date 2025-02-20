@@ -8,6 +8,8 @@ interface EmployeeManagementProps {
   onUpdateEmployee: (id: string, updates: Partial<Employee>) => void;
 }
 
+const positionOrder: Position[] = ['Owner', 'Manager', 'Supervisor', 'Crew', 'Training'];
+
 export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
   employees,
   onAddEmployee,
@@ -16,6 +18,7 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
   const [showAddForm, setShowAddForm] = useState(false);
   const [showEditForm, setShowEditForm] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [activeTab, setActiveTab] = useState<'active' | 'inactive'>('active');
   const [newEmployee, setNewEmployee] = useState({
     name: '',
     position: 'Training' as Position,
@@ -40,6 +43,30 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
       days,
       text: `${years > 0 ? `${years}y ` : ''}${months > 0 ? `${months}m ` : ''}${days}d`,
     };
+  };
+
+  const sortEmployees = (employees: Employee[]) => {
+    return [...employees].sort((a, b) => {
+      // First sort by position according to positionOrder
+      const posA = positionOrder.indexOf(a.position);
+      const posB = positionOrder.indexOf(b.position);
+      if (posA !== posB) return posA - posB;
+      
+      // Then sort by name
+      return a.name.localeCompare(b.name);
+    });
+  };
+
+  const filterEmployees = (employees: Employee[]) => {
+    const filtered = employees.filter(emp => {
+      const matchesSearch = emp.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const isActive = emp.status === 'active';
+      return matchesSearch && (
+        (activeTab === 'active' && isActive) ||
+        (activeTab === 'inactive' && !isActive)
+      );
+    });
+    return sortEmployees(filtered);
   };
 
   const handleAddEmployee = (e: React.FormEvent) => {
@@ -86,10 +113,7 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
     setShowEditForm(employee.id);
   };
 
-  const filteredEmployees = employees.filter(emp =>
-    emp.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    emp.id.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredEmployees = filterEmployees(employees);
 
   return (
     <div className="p-4">
@@ -116,19 +140,101 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
               className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 flex items-center justify-center gap-2 whitespace-nowrap"
             >
               <UserPlus className="w-4 h-4" />
-              Tambah Karyawan
+              Add Employee
             </button>
           </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex gap-4 mb-6 border-b">
+          <button
+            onClick={() => setActiveTab('active')}
+            className={`px-4 py-2 font-medium text-sm ${
+              activeTab === 'active'
+                ? 'text-green-600 border-b-2 border-green-600'
+                : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            Active Employees
+          </button>
+          <button
+            onClick={() => setActiveTab('inactive')}
+            className={`px-4 py-2 font-medium text-sm ${
+              activeTab === 'inactive'
+                ? 'text-green-600 border-b-2 border-green-600'
+                : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            Inactive Employees
+          </button>
+        </div>
+
+        {/* Employee List */}
+        <div className="divide-y divide-gray-200">
+          {filteredEmployees.map((employee) => (
+            <div key={employee.id} className="py-4">
+              <div className="flex justify-between items-start">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3">
+                    <div>
+                      <h3 className="font-semibold text-lg">{employee.name}</h3>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-sm text-gray-500">{employee.id}</span>
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          employee.status === 'active' ? 'bg-green-100 text-green-800' :
+                          employee.status === 'on-leave' ? 'bg-yellow-100 text-yellow-800' :
+                          'bg-red-100 text-red-800'
+                        }`}>
+                          {employee.status}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-3">
+                    <div>
+                      <span className="text-sm text-gray-500">Position</span>
+                      <p className="font-medium">{employee.position}</p>
+                    </div>
+                    <div>
+                      <span className="text-sm text-gray-500">Work Duration</span>
+                      <p className="font-medium">{calculateWorkDuration(employee.hireDate).text}</p>
+                    </div>
+                    <div>
+                      <span className="text-sm text-gray-500">Sales Count</span>
+                      <p className="font-medium">{employee.salesCount}</p>
+                    </div>
+                    <div>
+                      <span className="text-sm text-gray-500">Total Commission</span>
+                      <p className="font-medium">Rp {employee.totalCommission.toLocaleString()}</p>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => startEdit(employee)}
+                  className="p-2 hover:bg-gray-100 rounded-full"
+                  title="Edit employee"
+                >
+                  <Edit2 className="w-4 h-4 text-gray-500" />
+                </button>
+              </div>
+            </div>
+          ))}
+
+          {filteredEmployees.length === 0 && (
+            <div className="text-center py-8 text-gray-500">
+              No employees found matching your search.
+            </div>
+          )}
         </div>
 
         {/* Add Employee Form */}
         {showAddForm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
-              <h3 className="text-lg font-bold mb-4">Tambah Karyawan Baru</h3>
+              <h3 className="text-lg font-bold mb-4">Add New Employee</h3>
               <form onSubmit={handleAddEmployee} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Nama</label>
+                  <label className="block text-sm font-medium text-gray-700">Name</label>
                   <input
                     type="text"
                     value={newEmployee.name}
@@ -138,7 +244,7 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Posisi</label>
+                  <label className="block text-sm font-medium text-gray-700">Position</label>
                   <select
                     value={newEmployee.position}
                     onChange={(e) => setNewEmployee({ ...newEmployee, position: e.target.value as Position })}
@@ -150,7 +256,7 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Tanggal Bergabung</label>
+                  <label className="block text-sm font-medium text-gray-700">Join Date</label>
                   <input
                     type="date"
                     value={newEmployee.hireDate}
@@ -165,13 +271,13 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                     onClick={() => setShowAddForm(false)}
                     className="px-4 py-2 border rounded-lg hover:bg-gray-50"
                   >
-                    Batalkan
+                    Cancel
                   </button>
                   <button
                     type="submit"
                     className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
                   >
-                    Tambahkan Karyawan
+                    Add Employee
                   </button>
                 </div>
               </form>
@@ -183,10 +289,10 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
         {showEditForm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
             <div className="bg-white rounded-lg p-6 w-full max-w-md">
-              <h3 className="text-lg font-bold mb-4">Ubah Detail</h3>
+              <h3 className="text-lg font-bold mb-4">Edit Employee</h3>
               <form onSubmit={handleEditEmployee} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Nama</label>
+                  <label className="block text-sm font-medium text-gray-700">Name</label>
                   <input
                     type="text"
                     value={editEmployee.name || ''}
@@ -196,7 +302,7 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Posisi</label>
+                  <label className="block text-sm font-medium text-gray-700">Position</label>
                   <select
                     value={editEmployee.position || ''}
                     onChange={(e) => setEditEmployee({ ...editEmployee, position: e.target.value as Position })}
@@ -208,7 +314,7 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Bergabung Sejak</label>
+                  <label className="block text-sm font-medium text-gray-700">Join Date</label>
                   <input
                     type="date"
                     value={editEmployee.hireDate || ''}
@@ -224,10 +330,10 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                     onChange={(e) => setEditEmployee({ ...editEmployee, status: e.target.value as Employee['status'] })}
                     className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500"
                   >
-                    <option value="active">Aktif</option>
-                    <option value="on-leave">Sedang Cuti</option>
-                    <option value="terminated">Dipecat</option>
-                    <option value="resigned">Mengundurkan Diri</option>
+                    <option value="active">Active</option>
+                    <option value="on-leave">On Leave</option>
+                    <option value="terminated">Terminated</option>
+                    <option value="resigned">Resigned</option>
                   </select>
                 </div>
                 <div className="flex justify-end gap-2">
@@ -236,74 +342,19 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                     onClick={() => setShowEditForm(null)}
                     className="px-4 py-2 border rounded-lg hover:bg-gray-50"
                   >
-                    Batalkan
+                    Cancel
                   </button>
                   <button
                     type="submit"
                     className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
                   >
-                    Simpan Perubahan
+                    Save Changes
                   </button>
                 </div>
               </form>
             </div>
           </div>
         )}
-
-        {/* Employee List */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredEmployees.map((employee) => (
-            <div key={employee.id} className="bg-white border rounded-lg p-4 shadow-sm">
-              <div className="flex justify-between items-start mb-3">
-                <div>
-                  <h3 className="font-semibold text-lg">{employee.name}</h3>
-                  <p className="text-sm text-gray-500">{employee.id}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    employee.status === 'active' ? 'bg-green-100 text-green-800' :
-                    employee.status === 'on-leave' ? 'bg-yellow-100 text-yellow-800' :
-                    'bg-red-100 text-red-800'
-                  }`}>
-                    {employee.status}
-                  </span>
-                  <button
-                    onClick={() => startEdit(employee)}
-                    className="p-1 hover:bg-gray-100 rounded-full"
-                    title="Edit employee"
-                  >
-                    <Edit2 className="w-4 h-4 text-gray-500" />
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-2 mb-4">
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Posisi:</span>
-                  <span className="font-medium">{employee.position}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Lama Kerja:</span>
-                  <span className="font-medium">{calculateWorkDuration(employee.hireDate).text}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Penjualan:</span>
-                  <span className="font-medium">{employee.salesCount}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Komisi:</span>
-                  <span className="font-medium">Rp {employee.totalCommission.toLocaleString()}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {filteredEmployees.length === 0 && (
-            <div className="text-center py-8 text-gray-500 col-span-full">
-              No employees found matching your search.
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );
