@@ -190,7 +190,7 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                       </div>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-3">
+                  <div className="grid grid-cols-2 gap-4 mt-3">
                     <div>
                       <span className="text-sm text-gray-500">Position</span>
                       <p className="font-medium">{employee.position}</p>
@@ -198,14 +198,6 @@ export const EmployeeManagement: React.FC<EmployeeManagementProps> = ({
                     <div>
                       <span className="text-sm text-gray-500">Work Duration</span>
                       <p className="font-medium">{calculateWorkDuration(employee.hireDate).text}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-500">Sales Count</span>
-                      <p className="font-medium">{employee.salesCount}</p>
-                    </div>
-                    <div>
-                      <span className="text-sm text-gray-500">Total Commission</span>
-                      <p className="font-medium">Rp {employee.totalCommission.toLocaleString()}</p>
                     </div>
                   </div>
                 </div>

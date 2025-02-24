@@ -5,17 +5,16 @@ import { LoginPage } from './components/LoginPage';
 import { RequestForm } from './components/RequestForm';
 import { EmployeeRequests } from './components/EmployeeRequests';
 import { SalesReport } from './components/SalesReport';
+import { MonthlyPayments } from './components/MonthlyPayments';
 import { StockManagement } from './components/StockManagement';
-import { InventoryManagement } from './components/InventoryManagement';
-import { RecipeManagement } from './components/RecipeManagement';
-import { LayoutDashboard, Users, LogOut, FileText, UserPlus, DollarSign, Package, Book } from 'lucide-react';
+import { LayoutDashboard, Users, LogOut, FileText, DollarSign, Wallet, Package } from 'lucide-react';
 import { useEmployees, useMenuItems, useSales, useEmployeeRequests, useIngredients } from './hooks/index';
 
 function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showRequestForm, setShowRequestForm] = useState(false);
-  const [activeAdminTab, setActiveAdminTab] = useState<'employees' | 'requests' | 'sales' | 'stock' | 'inventory' | 'recipes'>('employees');
+  const [activeAdminTab, setActiveAdminTab] = useState<'employees' | 'requests' | 'sales' | 'payments' | 'stock'>('employees');
 
   const { 
     employees, 
@@ -136,6 +135,17 @@ function App() {
                     Sales
                   </button>
                   <button
+                    onClick={() => setActiveAdminTab('payments')}
+                    className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
+                      activeAdminTab === 'payments'
+                        ? 'bg-lion text-white'
+                        : 'text-khaki hover:bg-smoky-black'
+                    }`}
+                  >
+                    <Wallet className="w-4 h-4" />
+                    Payments
+                  </button>
+                  <button
                     onClick={() => setActiveAdminTab('stock')}
                     className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
                       activeAdminTab === 'stock'
@@ -145,28 +155,6 @@ function App() {
                   >
                     <Package className="w-4 h-4" />
                     Stock
-                  </button>
-                  <button
-                    onClick={() => setActiveAdminTab('inventory')}
-                    className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
-                      activeAdminTab === 'inventory'
-                        ? 'bg-lion text-white'
-                        : 'text-khaki hover:bg-smoky-black'
-                    }`}
-                  >
-                    <Package className="w-4 h-4" />
-                    Inventory
-                  </button>
-                  <button
-                    onClick={() => setActiveAdminTab('recipes')}
-                    className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
-                      activeAdminTab === 'recipes'
-                        ? 'bg-lion text-white'
-                        : 'text-khaki hover:bg-smoky-black'
-                    }`}
-                  >
-                    <Book className="w-4 h-4" />
-                    Recipes
                   </button>
                 </div>
               </div>
@@ -209,23 +197,19 @@ function App() {
             />
           )}
 
+          {activeAdminTab === 'payments' && (
+            <MonthlyPayments
+              employees={employees}
+              sales={sales}
+              onUpdateSale={updateSale}
+            />
+          )}
+
           {activeAdminTab === 'stock' && (
             <StockManagement
               menuItems={menuItems}
               onUpdateStock={updateStock}
             />
-          )}
-
-          {activeAdminTab === 'inventory' && (
-            <InventoryManagement
-              ingredients={ingredients}
-              onUpdateIngredient={updateIngredient}
-              onAddTransaction={addTransaction}
-            />
-          )}
-
-          {activeAdminTab === 'recipes' && (
-            <RecipeManagement />
           )}
         </main>
       </div>
@@ -240,6 +224,9 @@ function App() {
             employees={employees} 
             onSaleComplete={handleSaleComplete}
             menuItems={menuItems}
+            ingredients={ingredients}
+            onUpdateIngredient={updateIngredient}
+            onAddTransaction={addTransaction}
           />
         </div>
         <div className="w-16 bg-rich-black border-l border-khaki flex flex-col items-center py-4 gap-4 shadow-lg">
@@ -255,7 +242,7 @@ function App() {
             className="p-3 hover:bg-smoky-black rounded-xl transition-colors"
             title="New Request"
           >
-            <UserPlus className="w-6 h-6 text-khaki" />
+            <FileText className="w-6 h-6 text-khaki" />
           </button>
         </div>
       </div>

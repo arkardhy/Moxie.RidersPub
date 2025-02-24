@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Employee, Sale } from '../types';
-import { DollarSign, TrendingUp, Package, Calendar, Check, X, Edit2, Trash2, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { DollarSign, Calendar, Edit2, Trash2, Search, Download } from 'lucide-react';
+import * as XLSX from 'xlsx';
 
 interface SalesReportProps {
   employees: Employee[];
@@ -19,13 +20,12 @@ export const SalesReport: React.FC<SalesReportProps> = ({
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   });
-  const [activeTab, setActiveTab] = useState<'paid' | 'unpaid'>('unpaid');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
   const [showEditModal, setShowEditModal] = useState<Sale | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 5;
+  const itemsPerPage = 10;
 
   const filterSalesByMonth = (sales: Sale[]) => {
     return sales.filter(sale => {
@@ -33,12 +33,6 @@ export const SalesReport: React.FC<SalesReportProps> = ({
       const saleMonth = `${saleDate.getFullYear()}-${String(saleDate.getMonth() + 1).padStart(2, '0')}`;
       return saleMonth === selectedMonth;
     });
-  };
-
-  const filterSalesByCommissionStatus = (sales: Sale[]) => {
-    return sales.filter(sale => 
-      activeTab === 'paid' ? sale.commissionPaid : !sale.commissionPaid
-    );
   };
 
   const filterSalesBySearch = (sales: Sale[]) => {
@@ -49,36 +43,13 @@ export const SalesReport: React.FC<SalesReportProps> = ({
     });
   };
 
-  const getFilteredSales = () => {
-    const monthFiltered = filterSalesByMonth(sales);
-    const commissionFiltered = filterSalesByCommissionStatus(monthFiltered);
-    return filterSalesBySearch(commissionFiltered);
-  };
-
-  const calculateTotalSales = (employeeId: string) => {
-    return getFilteredSales()
-      .filter(sale => sale.employeeId === employeeId)
-      .reduce((total, sale) => total + sale.total, 0);
-  };
-
-  const calculateTotalCommission = (employeeId: string) => {
-    return getFilteredSales()
-      .filter(sale => sale.employeeId === employeeId)
-      .reduce((total, sale) => total + sale.commission.employee, 0);
-  };
-
-  const calculateTotalPackages = (employeeId: string) => {
-    return getFilteredSales()
-      .filter(sale => sale.employeeId === employeeId)
-      .reduce((total, sale) => 
-        total + sale.items.reduce((itemTotal, item) => itemTotal + item.quantity, 0), 
-      0);
-  };
-
-  const handleMonthlyCommissionPayment = (employeeId: string, paid: boolean) => {
-    const employeeSales = getFilteredSales().filter(sale => sale.employeeId === employeeId);
-    employeeSales.forEach(sale => {
-      onUpdateSale({ ...sale, commissionPaid: paid });
+  const formatDateTime = (timestamp: string) => {
+    return new Date(timestamp).toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
     });
   };
 
@@ -110,25 +81,72 @@ export const SalesReport: React.FC<SalesReportProps> = ({
     }
   };
 
-  const filteredSales = getFilteredSales();
+  const exportToExcel = () => {
+    const filteredSales = filterSalesBySearch(filterSalesByMonth(sales));
+    
+    // Prepare data for Excel
+    const excelData = filteredSales.map(sale => {
+      const employee = employees.find(emp => emp.id === sale.employeeId);
+      const items = sale.items.map(item => `${item.quantity}x ${item.menuItem.name}`).join('; ');
+      
+      return {
+        'Employee': employee?.name || '',
+        'Position': employee?.position || '',
+        'Date & Time': new Date(sale.timestamp), // Pass as Date object for Excel formatting
+        'Items': items,
+        'Total': sale.total, // Pass as number for Excel formatting
+        'Commission': sale.commission.employee, // Pass as number for Excel formatting
+      };
+    });
+
+    // Create workbook and worksheet
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(excelData, { dateNF: 'yyyy-mm-dd hh:mm' });
+
+    // Set column widths
+    const colWidths = [
+      { wch: 20 }, // Employee
+      { wch: 15 }, // Position
+      { wch: 20 }, // Date & Time
+      { wch: 40 }, // Items
+      { wch: 15 }, // Total
+      { wch: 15 }, // Commission
+    ];
+    ws['!cols'] = colWidths;
+
+    // Format currency columns (E and F columns, 1-based index)
+    const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+    for (let R = range.s.r + 1; R <= range.e.r; ++R) {
+      const totalCell = XLSX.utils.encode_cell({ r: R, c: 4 }); // Column E
+      const commissionCell = XLSX.utils.encode_cell({ r: R, c: 5 }); // Column F
+      
+      if (ws[totalCell]) ws[totalCell].z = '"Rp"#,##0';
+      if (ws[commissionCell]) ws[commissionCell].z = '"Rp"#,##0';
+    }
+
+    // Add the worksheet to the workbook
+    XLSX.utils.book_append_sheet(wb, ws, 'Sales Report');
+
+    // Generate Excel file
+    XLSX.writeFile(wb, `sales_report_${selectedMonth}.xlsx`);
+  };
+
+  const filteredSales = filterSalesBySearch(filterSalesByMonth(sales)).sort((a, b) => 
+    new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+  );
+  
   const totalPages = Math.ceil(filteredSales.length / itemsPerPage);
   const paginatedSales = filteredSales.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
 
-  const uniqueEmployeeIds = [...new Set(filteredSales.map(sale => sale.employeeId))];
-
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-lg shadow p-6">
-        {/* Header with Filters */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
-          <h2 className="text-xl font-bold flex items-center gap-2">
-            <DollarSign className="w-6 h-6" />
-            Sales and Commission Report
-          </h2>
-          <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
+        {/* Filters and Export */}
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full sm:w-auto">
             <div className="relative flex-grow sm:max-w-xs">
               <Search className="w-5 h-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
               <input
@@ -155,188 +173,83 @@ export const SalesReport: React.FC<SalesReportProps> = ({
               />
             </div>
           </div>
-        </div>
-
-        {/* Commission Status Tabs */}
-        <div className="flex gap-4 mb-6 border-b">
           <button
-            onClick={() => {
-              setActiveTab('unpaid');
-              setCurrentPage(1);
-            }}
-            className={`px-4 py-2 font-medium text-sm ${
-              activeTab === 'unpaid'
-                ? 'text-green-600 border-b-2 border-green-600'
-                : 'text-gray-500 hover:text-gray-700'
-            }`}
+            onClick={exportToExcel}
+            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2"
           >
-            Unpaid Commission
-          </button>
-          <button
-            onClick={() => {
-              setActiveTab('paid');
-              setCurrentPage(1);
-            }}
-            className={`px-4 py-2 font-medium text-sm ${
-              activeTab === 'paid'
-                ? 'text-green-600 border-b-2 border-green-600'
-                : 'text-gray-500 hover:text-gray-700'
-            }`}
-          >
-            Paid Commission
+            <Download className="w-4 h-4" />
+            Export Excel
           </button>
         </div>
 
-        {/* Employee Sales Cards */}
-        <div className="space-y-6">
-          {uniqueEmployeeIds.map((employeeId) => {
-            const employee = employees.find(emp => emp.id === employeeId);
-            if (!employee) return null;
-
-            const employeeSales = paginatedSales.filter(sale => sale.employeeId === employeeId);
-            if (employeeSales.length === 0) return null;
-
-            const totalCommission = calculateTotalCommission(employeeId);
-            
-            return (
-              <div key={employeeId} className="border rounded-lg p-6">
-                {/* Employee Header */}
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <h3 className="text-lg font-semibold">{employee.name}</h3>
-                    <p className="text-sm text-gray-500">{employee.position}</p>
-                  </div>
-                  <button
-                    onClick={() => handleMonthlyCommissionPayment(employeeId, activeTab === 'unpaid')}
-                    className={`inline-flex items-center px-3 py-1 rounded-md text-sm ${
-                      activeTab === 'paid'
-                        ? 'bg-red-100 text-red-700 hover:bg-red-200'
-                        : 'bg-green-100 text-green-700 hover:bg-green-200'
-                    }`}
-                  >
-                    {activeTab === 'paid' ? (
-                      <>
-                        <X className="w-4 h-4 mr-1" />
-                        Mark as Unpaid
-                      </>
-                    ) : (
-                      <>
-                        <Check className="w-4 h-4 mr-1" />
-                        Mark as Paid
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {/* Summary Stats */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex items-center gap-2 text-gray-600 mb-2">
-                      <TrendingUp className="w-4 h-4" />
-                      <p className="text-sm">Total Sales</p>
-                    </div>
-                    <p className="text-lg font-bold">
-                      Rp {calculateTotalSales(employeeId).toLocaleString()}
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex items-center gap-2 text-gray-600 mb-2">
-                      <DollarSign className="w-4 h-4" />
-                      <p className="text-sm">Commission</p>
-                    </div>
-                    <p className="text-lg font-bold">
-                      Rp {totalCommission.toLocaleString()}
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex items-center gap-2 text-gray-600 mb-2">
-                      <Package className="w-4 h-4" />
-                      <p className="text-sm">Packages Sold</p>
-                    </div>
-                    <p className="text-lg font-bold">
-                      {calculateTotalPackages(employeeId)}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Sales Table */}
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
-                      <tr>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Commission</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
-                      {employeeSales.map(sale => (
-                        <tr key={sale.id}>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {new Date(sale.timestamp).toLocaleDateString()}
-                          </td>
-                          <td className="px-6 py-4 text-sm text-gray-500">
-                            {sale.items.map(item => 
-                              `${item.quantity}x ${item.menuItem.name}`
-                            ).join(', ')}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            Rp {sale.total.toLocaleString()}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            Rp {sale.commission.employee.toLocaleString()}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <div className="flex items-center gap-2">
-                              <button
-                                onClick={() => setShowEditModal(sale)}
-                                className="p-1 hover:bg-gray-100 rounded-full text-gray-600 hover:text-gray-900"
-                                title="Edit sale"
-                              >
-                                <Edit2 className="w-4 h-4" />
-                              </button>
-                              <button
-                                onClick={() => setShowDeleteConfirm(sale.id)}
-                                className="p-1 hover:bg-red-100 rounded-full text-red-600 hover:text-red-900"
-                                title="Delete sale"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            );
-          })}
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex justify-center items-center gap-4 mt-6">
-              <button
-                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                disabled={currentPage === 1}
-                className="p-2 rounded-lg border hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <span className="text-sm text-gray-600">
-                Page {currentPage} of {totalPages}
-              </span>
-              <button
-                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                disabled={currentPage === totalPages}
-                className="p-2 rounded-lg border hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-          )}
+        {/* Sales Table */}
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Position</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Items</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Commission</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {paginatedSales.map(sale => {
+                const employee = employees.find(emp => emp.id === sale.employeeId);
+                return (
+                  <tr key={sale.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-medium text-gray-900">{employee?.name}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm text-gray-500">{employee?.position}</div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      {formatDateTime(sale.timestamp)}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="text-sm text-gray-900">
+                        {sale.items.map((item, idx) => (
+                          <div key={idx}>{item.quantity}x {item.menuItem.name}</div>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-medium text-gray-900">
+                        Rp {sale.total.toLocaleString()}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="text-sm font-medium text-gray-900">
+                        Rp {sale.commission.employee.toLocaleString()}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => setShowEditModal(sale)}
+                          className="p-1 hover:bg-gray-100 rounded-full text-gray-600 hover:text-gray-900"
+                          title="Edit sale"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setShowDeleteConfirm(sale.id)}
+                          className="p-1 hover:bg-red-100 rounded-full text-red-600 hover:text-red-900"
+                          title="Delete sale"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
 
           {filteredSales.length === 0 && (
             <div className="text-center py-8 text-gray-500">
@@ -344,6 +257,31 @@ export const SalesReport: React.FC<SalesReportProps> = ({
             </div>
           )}
         </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex justify-between items-center mt-4 px-6 py-3 border-t">
+            <div className="text-sm text-gray-500">
+              Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, filteredSales.length)} of {filteredSales.length} entries
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="px-3 py-1 border rounded text-sm disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <button
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="px-3 py-1 border rounded text-sm disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Delete Confirmation Modal */}
@@ -382,7 +320,7 @@ export const SalesReport: React.FC<SalesReportProps> = ({
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Date
+                  Date & Time
                 </label>
                 <input
                   type="datetime-local"
