@@ -174,9 +174,16 @@ export function useSales() {
     try {
       setError(null);
 
-      // Validate updated sale data
-      validateSale(sale);
+      // First, get the current sale data to compare changes
+      const { data: currentSale, error: fetchError } = await supabase
+        .from('sales')
+        .select('*')
+        .eq('id', sale.id)
+        .single();
 
+      if (fetchError) throw fetchError;
+
+      // Update the sale record
       const { data, error } = await supabase
         .from('sales')
         .update({
@@ -191,10 +198,19 @@ export function useSales() {
         .single();
 
       if (error) throw error;
-      
-      // Refresh the sales data
-      await fetchSales();
-      
+
+      // Update local state
+      setSales(prev => prev.map(s => s.id === sale.id ? {
+        ...s,
+        total: sale.total,
+        commission: {
+          employee: sale.commission.employee,
+          restaurant: sale.commission.restaurant
+        },
+        commissionPaid: sale.commissionPaid,
+        timestamp: sale.timestamp
+      } : s));
+
       return data;
     } catch (err) {
       const formattedError = handleSupabaseError(err);
@@ -209,35 +225,50 @@ export function useSales() {
       setError(null);
       setLoading(true);
 
-      // Get the sale items to restore stock
-      const { data: saleItems, error: itemsQueryError } = await supabase
-        .from('sale_items')
-        .select('menu_item_id, quantity')
-        .eq('sale_id', saleId);
+      // First get the complete sale data with items
+      const { data: saleData, error: saleError } = await supabase
+        .from('sales')
+        .select(`
+          *,
+          items:sale_items(
+            menu_item_id,
+            quantity
+          )
+        `)
+        .eq('id', saleId)
+        .single();
 
-      if (itemsQueryError) throw itemsQueryError;
+      if (saleError) throw saleError;
 
-      // Restore stock levels
-      for (const item of saleItems || []) {
-        const { error: stockError } = await supabase
+      // Restore stock for each item
+      for (const item of saleData.items) {
+        const { error: restoreError } = await supabase
           .rpc('restore_menu_item_stock', {
             item_id: item.menu_item_id,
             restore_quantity: item.quantity
           });
 
-        if (stockError) throw stockError;
+        if (restoreError) {
+          console.error('Error restoring stock:', restoreError);
+          throw new Error('Failed to restore menu item stock');
+        }
       }
 
-      // Delete the sale (cascade will handle sale_items)
-      const { error: saleError } = await supabase
+      // Delete the sale (this will cascade to sale_items)
+      const { error: deleteError } = await supabase
         .from('sales')
         .delete()
         .eq('id', saleId);
 
-      if (saleError) throw saleError;
+      if (deleteError) {
+        console.error('Error deleting sale:', deleteError);
+        throw new Error('Failed to delete sale');
+      }
 
       // Update local state
       setSales(prev => prev.filter(sale => sale.id !== saleId));
+
+      return true;
     } catch (err) {
       const formattedError = handleSupabaseError(err);
       setError(formattedError.message);
