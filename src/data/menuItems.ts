@@ -13,7 +13,7 @@ export const menuItems: MenuItem[] = [
   {
     id: 'piston-package',
     name: 'Piston Package',
-    price: 25000,
+    price: 23000,
     costPrice: 15000,
     category: 'food',
     description: 'Spicy burrito feast with kombucha',

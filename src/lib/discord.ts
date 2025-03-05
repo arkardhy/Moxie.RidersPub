@@ -82,11 +82,11 @@ export const notifySale = async (sale: Sale, employeeName: string) => {
 export const notifyRequest = async (request: EmployeeRequest, employeeName: string) => {
   const message: WebhookMessage = {
     embeds: [{
-      title: request.type === 'leave' ? '📅 Leave Request' : '🚪 Resignation Request',
+      title: request.type === 'leave' ? '📅 Pengajuan Cuti' : '🚪 Pengunduran Diri',
       color: request.type === 'leave' ? 0x3498db : 0xe74c3c,
       fields: [
         {
-          name: 'Employee',
+          name: 'Karyawan',
           value: employeeName,
           inline: true
         },
@@ -96,14 +96,14 @@ export const notifyRequest = async (request: EmployeeRequest, employeeName: stri
           inline: true
         },
         {
-          name: 'Period',
+          name: 'Periode',
           value: request.type === 'leave' 
             ? `${request.startDate} to ${request.endDate}`
             : `From ${request.startDate}`,
           inline: true
         },
         {
-          name: 'Reason',
+          name: 'Alasan',
           value: request.reason
         }
       ],
@@ -117,11 +117,11 @@ export const notifyRequest = async (request: EmployeeRequest, employeeName: stri
 export const notifyRequestUpdate = async (request: EmployeeRequest, employeeName: string) => {
   const message: WebhookMessage = {
     embeds: [{
-      title: `✍️ Request ${request.status.toUpperCase()}`,
+      title: `✍️ Pengajuan ${request.status.toUpperCase()}`,
       color: request.status === 'approved' ? 0x2ecc71 : 0xe74c3c,
       fields: [
         {
-          name: 'Employee',
+          name: 'Karyawan',
           value: employeeName,
           inline: true
         },
@@ -162,12 +162,12 @@ export const notifyInventoryTransaction = async (
           inline: true
         },
         {
-          name: 'Quantity',
+          name: 'Jumlah',
           value: `${transaction.quantity}`,
           inline: true
         },
         {
-          name: 'New Stock',
+          name: 'Stock Baru',
           value: `${newStock}`,
           inline: true
         },
@@ -203,7 +203,7 @@ export const notifyMenuStockUpdate = async (
 
   const message: WebhookMessage = {
     embeds: [{
-      title: isStockIncrease ? '📦 Menu Stock Added' : '📤 Menu Stock Reduced',
+      title: isStockIncrease ? '📦 Stock Menu Ditambah' : '📤 Stock Menu Dikurangi',
       color: isStockIncrease ? 0x2ecc71 : 0xe74c3c,
       fields: [
         {
