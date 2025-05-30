@@ -152,7 +152,7 @@ export const POSSystem: React.FC<POSSystemProps> = ({
                 alt="Riders Pub" 
                 className="h-8 w-auto"
               />
-              <h1 className="text-xl font-bold text-bone ml-3">Riders Pub POS</h1>
+              <h1 className="text-xl font-bold text-bone ml-3">POS System by Arka Ardhyansah</h1>
             </div>
 
             {/* Navigation Buttons */}

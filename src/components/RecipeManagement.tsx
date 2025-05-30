@@ -64,6 +64,21 @@ const recipes: Record<string, Recipe> = {
       { name: 'Tea', quantity: 5 }
     ],
     effect: 'Headache relief'
+  },
+  'Lava Choco': {
+    name: 'Lava Choco',
+    ingredients: [
+      { name: 'Tomato', quantity: 5 },
+      { name: 'Carrot', quantity: 5 },
+      { name: 'Wheat', quantity: 5 }
+    ]
+  },
+  'Milk Shake Strawberry': {
+    name: 'Milk Shake Strawberry',
+    ingredients: [
+      { name: 'Watermelon', quantity: 5 },
+      { name: 'Mineral Water', quantity: 5 }
+    ]
   }
 };
 
