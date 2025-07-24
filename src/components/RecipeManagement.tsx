@@ -8,36 +8,35 @@ interface Recipe {
 }
 
 const recipes: Record<string, Recipe> = {
-  'Mocktail': {
-    name: 'Mocktail',
+  'Harley Package': {
+    name: 'Harley Package',
     ingredients: [
+      { name: 'Watermelon', quantity: 5 },
+      { name: 'Onion', quantity: 5 },
+      { name: 'Tomato', quantity: 5 },
+      { name: 'Chicken Package', quantity: 5 },
+      { name: 'Mineral Water', quantity: 5 }
+    ]
+  },
+  'Lava Package': {
+    name: 'Lava Package',
+    ingredients: [
+      { name: 'Wheat', quantity: 5 },
+      { name: 'Tomato', quantity: 5 },
+      { name: 'Carrot', quantity: 5 },
       { name: 'Watermelon', quantity: 5 },
       { name: 'Mineral Water', quantity: 5 }
     ]
   },
-  'Beyond Burger': {
-    name: 'Beyond Burger',
+  'Piston Package': {
+    name: 'Piston Package',
     ingredients: [
-      { name: 'Onion', quantity: 5 },
-      { name: 'Tomato', quantity: 5 },
-      { name: 'Chicken Package', quantity: 5 }
-    ]
-  },
-  'Kombucha': {
-    name: 'Kombucha',
-    ingredients: [
+      { name: 'Tea Leaf', quantity: 5 },
       { name: 'Mineral Water', quantity: 5 },
-      { name: 'Tea', quantity: 5 }
-    ]
-  },
-  'Spicy Burrito': {
-    name: 'Spicy Burrito',
-    ingredients: [
       { name: 'Onion', quantity: 5 },
-      { name: 'Potato', quantity: 5 },
       { name: 'Carrot', quantity: 5 },
-      { name: 'Tomato', quantity: 5 },
-      { name: 'Salmon', quantity: 5 }
+      { name: 'Potato', quantity: 5 },
+      { name: 'Brocoli', quantity: 5 }
     ]
   },
   'Hennessy': {
@@ -64,21 +63,6 @@ const recipes: Record<string, Recipe> = {
       { name: 'Tea', quantity: 5 }
     ],
     effect: 'Headache relief'
-  },
-  'Lava Choco': {
-    name: 'Lava Choco',
-    ingredients: [
-      { name: 'Tomato', quantity: 5 },
-      { name: 'Carrot', quantity: 5 },
-      { name: 'Wheat', quantity: 5 }
-    ]
-  },
-  'Milk Shake Strawberry': {
-    name: 'Milk Shake Strawberry',
-    ingredients: [
-      { name: 'Watermelon', quantity: 5 },
-      { name: 'Mineral Water', quantity: 5 }
-    ]
   }
 };
 
