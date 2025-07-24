@@ -2,11 +2,11 @@ import { Sale, EmployeeRequest, IngredientTransaction, MenuItem } from '../types
 
 // Discord webhook URLs for different events
 const WEBHOOKS = {
-  sales: 'https://discord.com/api/webhooks/1397826413037617243/SfJeJXZw6ZfnsEUs0pRj50egJPpJzBUc8wSoNyJeNXzxjDC13rXJP8bB0fF5Q_kmy0eh',
-  requests: 'https://discord.com/api/webhooks/1397827908608856126/8YrGtM6yhhzOsa2PzB1clwJ007kSFZF4kR60FuV1jgIC-PkeOp3P7Xn-BHD8Wh1yCFuR',
-  stockIn: 'https://discord.com/api/webhooks/1397828003886661732/77smIOtw3VL1z9i682ikyw4Bt_xFXqNjbFZlhOBiDSvMQ22gxk00dQWXgSSbaj5_IvzL',
-  stockOut: 'https://discord.com/api/webhooks/1397828055669407754/FLElj8z72ftvAzFghoa3fKC5aiHMidzTKYj96TviTlVPv9A8LBpZ0fpYSAzKWPpTOXP8',
-  menuStock: 'https://discord.com/api/webhooks/1397828115891359835/C-1DXg8l_FVbRtohHdbP-Rio5Ovdca1Af4RF67eMeKFxljsoWbAISbMWEQrzp2IQxD3R'
+  sales: 'https://discord.com/api/webhooks/1397906175516741712/szSrg_8iuLz9QSag_iicdAuhF_wIoQ_xLYqYtV_Wzw92uREpc3-cGX6j45uX9fSW44dr',
+  requests: 'https://discord.com/api/webhooks/1397906042599374931/Z0SP0ERq2kKWwvFQb3cwrQSY1vwaoVcSAF8Wl_fpPQ0j9wS0iNjtyXi5kFzbSf5opdCi',
+  stockIn: 'https://discord.com/api/webhooks/1397905927335706735/Kd-Ve8o6trBVa_pyLrgCwR8MC89Cr8GALvNpF1UXF3vrWXavpQqvXZnWgeKk6bAXn8dE',
+  stockOut: 'https://discord.com/api/webhooks/1397905830300614730/juem4-EvgBye0yP7S5G8p6EdrE2-SWwfigixpP8DEDTfVr5XoOJ-sqr4Yu0_47s7PUva',
+  menuStock: 'https://discord.com/api/webhooks/1397905598359797831/bwvlANaHqe7vHDpB7xSilMDmOrY3a9e-x-v3a2_Wpp9BKq4DHUuAGbSr87MPWWR-LB6x'
 };
 
 interface WebhookMessage {
@@ -49,11 +49,11 @@ export const notifySale = async (sale: Sale, employeeName: string) => {
 
   const message: WebhookMessage = {
     embeds: [{
-      title: '🛍️ New Sale',
+      title: '🛍️ Penjualan Baru Tercatat',
       color: 0x00ff00,
       fields: [
         {
-          name: 'Server',
+          name: 'Nama Penjual',
           value: employeeName,
           inline: true
         },
@@ -63,7 +63,7 @@ export const notifySale = async (sale: Sale, employeeName: string) => {
           inline: true
         },
         {
-          name: 'Commission',
+          name: 'Komisi',
           value: `Rp ${sale.commission.employee.toLocaleString()}`,
           inline: true
         },
